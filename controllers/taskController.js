@@ -1,10 +1,9 @@
 
+const mongoose = require("mongoose");
 const Task = require("../models/taskModel");
 
-// @desc    Create a new task
-// @route   POST /api/tasks
-// @access  Public
-const createTask = async (req, res, next) => {
+// Create a new task
+const createTask = async (req, res) => {
   try {
     const {
       title,
@@ -15,7 +14,7 @@ const createTask = async (req, res, next) => {
       category
     } = req.body;
 
-    if (typeof title !== "string" || !title.trim()) {
+    if (!title || typeof title !== "string" || !title.trim()) {
       return res.status(400).json({
         success: false,
         message: "Task title is required"
@@ -23,7 +22,8 @@ const createTask = async (req, res, next) => {
     }
 
     const task = await Task.create({
-      title,
+      user: req.user._id,
+      title: title.trim(),
       description,
       status,
       priority,
@@ -37,14 +37,15 @@ const createTask = async (req, res, next) => {
       data: task
     });
   } catch (error) {
-    next(error);
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
-// @desc    Get all tasks with filters, search, sorting and pagination
-// @route   GET /api/tasks
-// @access  Public
-const getAllTasks = async (req, res, next) => {
+// Get all tasks belonging to the logged-in user
+const getAllTasks = async (req, res) => {
   try {
     const {
       status,
@@ -56,38 +57,52 @@ const getAllTasks = async (req, res, next) => {
       limit = 10
     } = req.query;
 
-    const validStatuses = ["Pending", "In Progress", "Completed"];
-    const validPriorities = ["Low", "Medium", "High"];
-    const validCategories = [
-      "Personal",
-      "Work",
-      "Study",
-      "Project",
-      "Other"
+    const allowedStatuses = ["Pending", "In Progress", "Completed"];
+    const allowedPriorities = ["Low", "Medium", "High"];
+    const allowedCategories = [
+      "Personal", "Work", "Study", "Project", "Other"
     ];
 
-    if (status && !validStatuses.includes(status)) {
+    if (status && !allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
         message: "Invalid status filter"
       });
     }
 
-    if (priority && !validPriorities.includes(priority)) {
+    if (priority && !allowedPriorities.includes(priority)) {
       return res.status(400).json({
         success: false,
         message: "Invalid priority filter"
       });
     }
 
-    if (category && !validCategories.includes(category)) {
+    if (category && !allowedCategories.includes(category)) {
       return res.status(400).json({
         success: false,
         message: "Invalid category filter"
       });
     }
 
-    const filter = {};
+    const pageNumber = Number(page);
+    const limitNumber = Number(limit);
+
+    if (
+      !Number.isInteger(pageNumber) ||
+      pageNumber < 1 ||
+      !Number.isInteger(limitNumber) ||
+      limitNumber < 1 ||
+      limitNumber > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid page or limit"
+      });
+    }
+
+    const filter = {
+      user: req.user._id
+    };
 
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
@@ -105,74 +120,66 @@ const getAllTasks = async (req, res, next) => {
       };
     }
 
-    const allowedSorts = {
+    const sortOptions = {
       latest: { createdAt: -1 },
       oldest: { createdAt: 1 },
       dueDate: { dueDate: 1 },
       latestDueDate: { dueDate: -1 }
     };
 
-    if (!allowedSorts[sort]) {
+    if (!sortOptions[sort]) {
       return res.status(400).json({
         success: false,
         message: "Invalid sort option"
       });
     }
 
-    const pageNumber = Number(page);
-    const pageSize = Number(limit);
+    const skip = (pageNumber - 1) * limitNumber;
 
-    if (
-      !Number.isInteger(pageNumber) ||
-      !Number.isInteger(pageSize) ||
-      pageNumber < 1 ||
-      pageSize < 1 ||
-      pageSize > 100
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid pagination parameters"
-      });
-    }
+    const [tasks, totalTasks] = await Promise.all([
+      Task.find(filter)
+        .sort(sortOptions[sort])
+        .skip(skip)
+        .limit(limitNumber),
 
-    const totalTasks = await Task.countDocuments(filter);
-
-    const tasks = await Task.find(filter)
-      .sort(allowedSorts[sort])
-      .skip((pageNumber - 1) * pageSize)
-      .limit(pageSize);
+      Task.countDocuments(filter)
+    ]);
 
     res.status(200).json({
       success: true,
-      message: "Tasks retrieved successfully",
+      count: tasks.length,
       pagination: {
         totalTasks,
         currentPage: pageNumber,
-        totalPages: Math.ceil(totalTasks / pageSize),
-        pageSize
+        totalPages: Math.ceil(totalTasks / limitNumber),
+        limit: limitNumber
       },
       data: tasks
     });
   } catch (error) {
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
-// @desc    Get a single task by ID
-// @route   GET /api/tasks/:id
-// @access  Public
-const getTaskById = async (req, res, next) => {
+// Get one task belonging to the logged-in user
+const getTaskById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid task ID"
       });
     }
 
-    const task = await Task.findById(id);
+    const task = await Task.findOne({
+      _id: id,
+      user: req.user._id
+    });
 
     if (!task) {
       return res.status(404).json({
@@ -183,22 +190,22 @@ const getTaskById = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: "Task retrieved successfully",
       data: task
     });
   } catch (error) {
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
-// @desc    Update a task
-// @route   PATCH /api/tasks/:id
-// @access  Public
-const updateTask = async (req, res, next) => {
+// Update a task belonging to the logged-in user
+const updateTask = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid task ID"
@@ -217,7 +224,7 @@ const updateTask = async (req, res, next) => {
     const updates = {};
 
     for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+      if (req.body[field] !== undefined) {
         updates[field] = req.body[field];
       }
     }
@@ -230,7 +237,7 @@ const updateTask = async (req, res, next) => {
     }
 
     if (
-      Object.prototype.hasOwnProperty.call(updates, "title") &&
+      updates.title !== undefined &&
       (typeof updates.title !== "string" || !updates.title.trim())
     ) {
       return res.status(400).json({
@@ -239,8 +246,15 @@ const updateTask = async (req, res, next) => {
       });
     }
 
-    const task = await Task.findByIdAndUpdate(
-      id,
+    if (updates.title !== undefined) {
+      updates.title = updates.title.trim();
+    }
+
+    const task = await Task.findOneAndUpdate(
+      {
+        _id: id,
+        user: req.user._id
+      },
       updates,
       {
         new: true,
@@ -261,25 +275,29 @@ const updateTask = async (req, res, next) => {
       data: task
     });
   } catch (error) {
-    next(error);
+    res.status(400).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
-// @desc    Delete a task
-// @route   DELETE /api/tasks/:id
-// @access  Public
-const deleteTask = async (req, res, next) => {
+// Delete a task belonging to the logged-in user
+const deleteTask = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid task ID"
       });
     }
 
-    const task = await Task.findByIdAndDelete(id);
+    const task = await Task.findOneAndDelete({
+      _id: id,
+      user: req.user._id
+    });
 
     if (!task) {
       return res.status(404).json({
@@ -290,70 +308,94 @@ const deleteTask = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: "Task deleted successfully",
-      data: task
+      message: "Task deleted successfully"
     });
   } catch (error) {
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
-// @desc    Get task statistics
-// @route   GET /api/tasks/stats
-// @access  Public
-const getTaskStats = async (req, res, next) => {
+// Get statistics for the logged-in user
+const getTaskStats = async (req, res) => {
   try {
-    const [
-      totalTasks,
-      pendingTasks,
-      inProgressTasks,
-      completedTasks
-    ] = await Promise.all([
-      Task.countDocuments(),
-      Task.countDocuments({ status: "Pending" }),
-      Task.countDocuments({ status: "In Progress" }),
-      Task.countDocuments({ status: "Completed" })
+    const stats = await Task.aggregate([
+      {
+        $match: {
+          user: new mongoose.Types.ObjectId(req.user._id)
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          pending: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Pending"] }, 1, 0]
+            }
+          },
+          inProgress: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "In Progress"] }, 1, 0]
+            }
+          },
+          completed: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Completed"] }, 1, 0]
+            }
+          }
+        }
+      }
     ]);
 
+    const result = stats[0] || {
+      total: 0,
+      pending: 0,
+      inProgress: 0,
+      completed: 0
+    };
+
     const completionPercentage =
-      totalTasks === 0
+      result.total === 0
         ? 0
-        : Number(((completedTasks / totalTasks) * 100).toFixed(2));
+        : Number(((result.completed / result.total) * 100).toFixed(2));
 
     res.status(200).json({
       success: true,
-      message: "Task statistics retrieved successfully",
       data: {
-        totalTasks,
-        pendingTasks,
-        inProgressTasks,
-        completedTasks,
+        ...result,
         completionPercentage
       }
     });
   } catch (error) {
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 
-// @desc    Get overdue tasks
-// @route   GET /api/tasks/overdue
-// @access  Public
-const getOverdueTasks = async (req, res, next) => {
+// Get overdue tasks for the logged-in user
+const getOverdueTasks = async (req, res) => {
   try {
-    const overdueTasks = await Task.find({
+    const tasks = await Task.find({
+      user: req.user._id,
       dueDate: { $lt: new Date() },
       status: { $ne: "Completed" }
     }).sort({ dueDate: 1 });
 
     res.status(200).json({
       success: true,
-      message: "Overdue tasks retrieved successfully",
-      count: overdueTasks.length,
-      data: overdueTasks
+      count: tasks.length,
+      data: tasks
     });
   } catch (error) {
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 };
 

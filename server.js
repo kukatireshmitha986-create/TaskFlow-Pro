@@ -7,7 +7,10 @@ const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 
 const connectDB = require("./config/db");
+
 const taskRoutes = require("./routes/taskRoutes");
+const authRoutes = require("./routes/authRoutes");
+
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./docs/swagger");
 
@@ -22,11 +25,11 @@ const app = express();
 app.use(helmet());
 app.use(cors());
 
-// Body parsing middleware
+// Body parsing
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true }));
 
-// API rate limiter
+// API rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -40,7 +43,7 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-// Welcome route
+// API welcome route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -51,21 +54,24 @@ app.get("/", (req, res) => {
   });
 });
 
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
 // Task routes
 app.use("/api/tasks", taskRoutes);
 
-// Swagger API documentation
+// Swagger documentation
 app.use(
   "/api-docs",
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec)
 );
 
-// 404 and global error handling
+// Error handling
 app.use(notFound);
 app.use(errorHandler);
 
-// Start server after connecting to MongoDB
+// Start server
 const startServer = async () => {
   try {
     await connectDB();
@@ -74,7 +80,9 @@ const startServer = async () => {
 
     app.listen(PORT, () => {
       console.log(`TaskFlow Pro running on port ${PORT}`);
-      console.log(`Swagger Docs: http://localhost:${PORT}/api-docs`);
+      console.log(
+        `Swagger Docs: http://localhost:${PORT}/api-docs`
+      );
     });
   } catch (error) {
     console.error("Server startup failed:", error.message);

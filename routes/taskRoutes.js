@@ -11,7 +11,12 @@ const {
   getOverdueTasks
 } = require("../controllers/taskController");
 
+const { protect } = require("../middleware/authMiddleware");
+
 const router = express.Router();
+
+// Require authentication for every task endpoint
+router.use(protect);
 
 // Task statistics
 router.get("/stats", getTaskStats);
@@ -19,19 +24,19 @@ router.get("/stats", getTaskStats);
 // Overdue tasks
 router.get("/overdue", getOverdueTasks);
 
-// Create a task
+// Create task
 router.post("/", createTask);
 
-// Get all tasks (supports filters, search and sorting)
+// Get all tasks
 router.get("/", getAllTasks);
 
-// Get a task by ID
+// Get task by ID
 router.get("/:id", getTaskById);
 
-// Update a task
+// Update task
 router.patch("/:id", updateTask);
 
-// Delete a task
+// Delete task
 router.delete("/:id", deleteTask);
 
 module.exports = router;

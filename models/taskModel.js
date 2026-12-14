@@ -3,36 +3,36 @@ const mongoose = require("mongoose");
 
 const taskSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true
+    },
+
     title: {
       type: String,
       required: [true, "Task title is required"],
       trim: true,
-      minlength: [3, "Title must contain at least 3 characters"],
-      maxlength: [100, "Title cannot exceed 100 characters"]
+      minlength: 3,
+      maxlength: 100
     },
 
     description: {
       type: String,
-      trim: true,
-      maxlength: [1000, "Description cannot exceed 1000 characters"],
+      maxlength: 1000,
       default: ""
     },
 
     status: {
       type: String,
-      enum: {
-        values: ["Pending", "In Progress", "Completed"],
-        message: "Status must be Pending, In Progress, or Completed"
-      },
+      enum: ["Pending", "In Progress", "Completed"],
       default: "Pending"
     },
 
     priority: {
       type: String,
-      enum: {
-        values: ["Low", "Medium", "High"],
-        message: "Priority must be Low, Medium, or High"
-      },
+      enum: ["Low", "Medium", "High"],
       default: "Medium"
     },
 
@@ -53,13 +53,11 @@ const taskSchema = new mongoose.Schema(
   }
 );
 
-// Indexes for faster searching and filtering
 taskSchema.index({ status: 1 });
 taskSchema.index({ priority: 1 });
 taskSchema.index({ title: "text" });
 taskSchema.index({ dueDate: 1 });
 taskSchema.index({ createdAt: -1 });
+taskSchema.index({ user: 1, createdAt: -1 });
 
-const Task = mongoose.model("Task", taskSchema);
-
-module.exports = Task;
+module.exports = mongoose.model("Task", taskSchema);
