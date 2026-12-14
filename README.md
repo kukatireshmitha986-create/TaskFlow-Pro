@@ -124,7 +124,6 @@ CLIENT / POSTMAN / SWAGGER
         MODELS
           |
      MONGODB ATLAS
-'''
 
 ### Architecture Components
 
