@@ -109,34 +109,22 @@ The project also integrates Swagger for interactive API documentation, Postman f
 
 ## 🏗️ Application Architecture
 
-TaskFlow Pro follows a modular backend architecture that separates routes, controllers, models, middleware and database configuration.
-
 ```text
-             CLIENT / POSTMAN / SWAGGER
-                         |
-                         v
-                  EXPRESS SERVER
-                         |
-                         v
-                SECURITY MIDDLEWARE
-                 Helmet / CORS / Rate Limit
-                         |
-              +----------+----------+
-              |                     |
-              v                     v
-          AUTH ROUTES           TASK ROUTES
-              |                     |
-              v                     v
-       AUTH CONTROLLER      TASK CONTROLLER
-              |                     |
-              v                     v
-          USER MODEL           TASK MODEL
-              |                     |
-              +----------+----------+
-                         |
-                         v
-                   MONGODB ATLAS
-```
+CLIENT / POSTMAN / SWAGGER
+          |
+          v
+    EXPRESS SERVER
+          |
+   SECURITY MIDDLEWARE
+          |
+     AUTH / TASK ROUTES
+          |
+       CONTROLLERS
+          |
+        MODELS
+          |
+     MONGODB ATLAS
+'''
 
 ### Architecture Components
 
