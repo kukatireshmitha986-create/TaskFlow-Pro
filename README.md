@@ -1,54 +1,64 @@
 # 🚀 TaskFlow Pro – Task Management REST API
 
-\<p align="center">   \<strong>A secure, feature-rich REST API for managing tasks with authentication, filtering, analytics, and cloud deployment.\</strong> \</p>
+<p align="center">
+  <strong>A secure REST API for task management, built with Node.js, Express.js and MongoDB.</strong>
+</p>
 
-\<p align="center">   \<a href="[https://taskflow-pro-60ta.onrender.com](https://taskflow-pro-60ta.onrender.com)">🌐 Live API\</a> •   \<a href="[https://taskflow-pro-60ta.onrender.com/api-docs](https://taskflow-pro-60ta.onrender.com/api-docs)">📘 API Documentation\</a> •   \<a href="[https://github.com/kukatireshmitha986-create/TaskFlow-Pro](https://github.com/kukatireshmitha986-create/TaskFlow-Pro)">💻 GitHub Repository\</a> \</p>
+<p align="center">
+  <a href="https://taskflow-pro-60ta.onrender.com">Live API</a> •
+  <a href="https://taskflow-pro-60ta.onrender.com/api-docs">Swagger Documentation</a> •
+  <a href="https://github.com/kukatireshmitha986-create/TaskFlow-Pro">GitHub Repository</a>
+</p>
 
 ---
 
-## 📌 About the Project
+## 📌 Project Overview
 
-**TaskFlow Pro** is a backend Task Management REST API built using Node.js, Express.js, and MongoDB.
+**TaskFlow Pro** is a backend Task Management REST API developed using Node.js, Express.js, and MongoDB.
 
-It provides a structured and secure way for users to create, organize, update, track, and delete their tasks. The application implements JWT-based authentication, password hashing, user-specific task access, advanced filtering, search, pagination, and task analytics.
+The application allows registered users to securely create, view, update, organize, and delete their personal tasks. It includes JWT-based authentication, password hashing, task filtering, searching, sorting, pagination, and task statistics.
 
-The API is documented using Swagger UI and deployed on Render.
+The API is documented with Swagger UI, tested using Postman, and deployed on Render with MongoDB Atlas as its database.
 
-## ✨ Key Features
+## ✨ Features
 
-- 🔐 **JWT Authentication** – Secure user registration and login.
-- 🔒 **Password Security** – Password hashing using bcrypt.
-- 👤 **User-Specific Access** – Users can access and manage only their own tasks.
-- ➕ **Task Management** – Create, retrieve, update, and delete tasks.
-- 🎯 **Task Organization** – Manage tasks by status, priority, and category.
-- 🔎 **Search & Filtering** – Search tasks and filter by multiple parameters.
-- ↕️ **Sorting** – Organize tasks using sorting options.
-- 📄 **Pagination** – Retrieve tasks in manageable pages.
-- 📊 **Task Statistics** – View task summary information.
-- ⏰ **Overdue Tasks** – Retrieve overdue tasks.
-- 🛡️ **Error Handling** – Structured validation and API error responses.
-- 📘 **Swagger Documentation** – Explore and test API endpoints interactively.
-- ☁️ **Cloud Deployment** – Hosted on Render with MongoDB Atlas.
+- 🔐 User registration and login with JWT authentication.
+- 🔒 Secure password hashing using bcrypt.
+- 👤 User-specific task access and authorization.
+- ➕ Create new tasks.
+- 📋 Retrieve all tasks and individual tasks.
+- ✏️ Update existing tasks.
+- 🗑️ Delete tasks.
+- 🎯 Filter tasks by status, priority, and category.
+- 🔎 Search tasks by title.
+- ↕️ Sort task results.
+- 📄 Pagination for task retrieval.
+- 📊 Task statistics.
+- ⏰ Retrieve overdue tasks.
+- 🛡️ Input validation and centralized error handling.
+- 📘 Interactive API documentation using Swagger UI.
+- ☁️ Cloud deployment using Render and MongoDB Atlas.
 
-## 🛠️ Tech Stack
+## 🛠️ Technologies Used
 
-| Technology   | Purpose                 |
-| ------------ | ----------------------- |
-| Node.js      | JavaScript runtime      |
-| Express.js   | REST API framework      |
-| MongoDB      | NoSQL database          |
-| Mongoose     | MongoDB object modeling |
-| JWT          | Authentication          |
-| bcrypt       | Password hashing        |
-| Swagger UI   | API documentation       |
-| Postman      | API testing             |
-| Render       | Cloud deployment        |
-| Git & GitHub | Version control         |
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | Backend REST API framework |
+| MongoDB | NoSQL database |
+| Mongoose | MongoDB object modeling |
+| JSON Web Token (JWT) | Authentication |
+| bcrypt | Password hashing |
+| Swagger UI | API documentation |
+| Postman | API testing |
+| Render | Backend deployment |
+| MongoDB Atlas | Cloud database |
+| Git & GitHub | Version control |
 
-## 🏗️ Project Architecture
+## 🏗️ Project Structure
 
 ```text
-TaskFlow-Pro/
+TaskManagementSystem/
 │
 ├── config/
 │   └── db.js
@@ -81,47 +91,90 @@ TaskFlow-Pro/
 
 ## 🔗 API Endpoints
 
-### Authentication
+### Authentication Routes
 
-| Method | Endpoint             | Description         |
-| ------ | -------------------- | ------------------- |
-| POST   | `/api/auth/register` | Register a new user |
-| POST   | `/api/auth/login`    | Authenticate a user |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Log in an existing user |
 
-### Task Management
+### Task Routes
 
-| Method | Endpoint             | Description              |
-| ------ | -------------------- | ------------------------ |
-| POST   | `/api/tasks`         | Create a task            |
-| GET    | `/api/tasks`         | Retrieve tasks           |
-| GET    | `/api/tasks/:id`     | Retrieve a specific task |
-| PATCH  | `/api/tasks/:id`     | Update a task            |
-| DELETE | `/api/tasks/:id`     | Delete a task            |
-| GET    | `/api/tasks/stats`   | Get task statistics      |
-| GET    | `/api/tasks/overdue` | Retrieve overdue tasks   |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks` | Get all tasks for the authenticated user |
+| GET | `/api/tasks/stats` | Get task statistics |
+| GET | `/api/tasks/overdue` | Get overdue tasks |
+| GET | `/api/tasks/:id` | Get a task by ID |
+| PATCH | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
 
-### Additional API Capabilities
+### Task Query Capabilities
 
-- Filter by status, priority, and category.
-- Search tasks by title.
-- Sort task results.
-- Paginate task results.
-- Validate incoming request data.
-- Protect task routes using JWT authentication.
+The task listing endpoint supports:
 
-## 🔐 Authentication Flow
+- `status` – Filter tasks by status.
+- `priority` – Filter tasks by priority.
+- `category` – Filter tasks by category.
+- `search` – Search tasks by title.
+- `sort` – Sort task results.
+- `page` – Select the page number.
+- `limit` – Set the number of results per page.
 
-1. Register an account using the registration endpoint.
-2. Log in with your credentials.
-3. Receive a JWT authentication token.
-4. Include the token in the Authorization header.
-5. Access protected task endpoints.
+Example:
+
+```http
+GET /api/tasks?status=Pending&priority=High
+```
+
+## 🔐 Authentication & Security
+
+TaskFlow Pro uses JWT authentication to protect task-related endpoints.
+
+**Authentication workflow:**
+
+1. A user registers with their account details.
+2. The password is hashed using bcrypt before storage.
+3. The user logs in with their credentials.
+4. The API returns a JWT token.
+5. The token is included in the Authorization header for protected requests.
+6. The server verifies the token and restricts task access to the authenticated user.
+
+Example authorization header:
 
 ```http
 Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-## ⚙️ Installation & Setup
+Each user's task operations are restricted to their own account.
+
+## 📘 API Documentation
+
+Explore and test the API through the interactive Swagger interface:
+
+**[Open TaskFlow Pro Swagger Documentation](https://taskflow-pro-60ta.onrender.com/api-docs)**
+
+The documentation provides endpoint details, request parameters, authentication support, and response information.
+
+## 🧪 API Testing with Postman
+
+A Postman collection is included in the repository:
+
+`postman/TaskFlow Pro API.postman_collection.json`
+
+It contains requests for:
+
+- User registration and login.
+- Creating, retrieving, updating, and deleting tasks.
+- Filtering and searching tasks.
+- Sorting and pagination.
+- Task statistics and overdue tasks.
+- Authentication and validation scenarios.
+
+Import the collection into Postman to explore and test the API.
+
+## ⚙️ Installation and Setup
 
 ### 1. Clone the repository
 
@@ -129,7 +182,7 @@ Authorization: Bearer YOUR_JWT_TOKEN
 git clone https://github.com/kukatireshmitha986-create/TaskFlow-Pro.git
 ```
 
-### 2. Navigate to the project folder
+### 2. Navigate to the project directory
 
 ```bash
 cd TaskFlow-Pro
@@ -143,7 +196,7 @@ npm install
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root using `.env.example` as a template.
+Create a `.env` file in the root directory using `.env.example` as a reference.
 
 ```env
 PORT=5000
@@ -153,86 +206,64 @@ JWT_SECRET=your_secure_random_secret
 JWT_EXPIRES_IN=7d
 ```
 
-**Important:** Never commit your `.env` file or expose database credentials and JWT secrets.
+**Security note:** Never upload your `.env` file, MongoDB credentials, or JWT secret to GitHub.
 
-### 5. Start the development server
+### 5. Run the development server
 
 ```bash
 npm run dev
 ```
 
-The API will run at:
+The API will be available at:
 
 ```text
 http://localhost:5000
 ```
 
-## 📘 API Documentation
+## ☁️ Live Deployment
 
-Interactive Swagger documentation:
+| Service | Link |
+|---|---|
+| Live Backend API | https://taskflow-pro-60ta.onrender.com |
+| Swagger Documentation | https://taskflow-pro-60ta.onrender.com/api-docs |
+| MongoDB Database | MongoDB Atlas |
+| Hosting Platform | Render |
 
-[**Explore TaskFlow Pro API Documentation**](https://taskflow-pro-60ta.onrender.com/api-docs)
+## 🎯 Key Learning Outcomes
 
-Use Swagger UI to explore available endpoints, inspect request parameters, and test API operations.
+Through this project, I gained practical experience in:
 
-## 🧪 API Testing
-
-The project includes a Postman collection covering:
-
-- User registration and login
-- Task creation and retrieval
-- Task updates and deletion
-- Filtering and searching
-- Sorting and pagination
-- Task statistics and overdue tasks
-- Authentication and validation scenarios
-
-The collection is available in the `postman/` directory.
-
-## ☁️ Deployment
-
-The application is deployed using:
-
-- **Backend Hosting:** Render
-- **Database:** MongoDB Atlas
-
-🌐 **Live API:** [https://taskflow-pro-60ta.onrender.com](https://taskflow-pro-60ta.onrender.com)
-
-📘 **Swagger Docs:** [https://taskflow-pro-60ta.onrender.com/api-docs](https://taskflow-pro-60ta.onrender.com/api-docs)
-
-## 🎯 Learning Outcomes
-
-Through this project, I strengthened my understanding of:
-
-- Backend development with Node.js and Express.js.
-- RESTful API architecture and CRUD operations.
-- MongoDB database design and Mongoose.
-- JWT authentication and authorization.
-- Password hashing and application security.
-- Middleware and centralized error handling.
-- API testing using Postman.
-- API documentation using Swagger.
-- Environment configuration and cloud deployment.
+- Developing RESTful APIs using Node.js and Express.js.
+- Implementing CRUD operations.
+- Designing MongoDB schemas using Mongoose.
+- Implementing JWT authentication and authorization.
+- Securing passwords with bcrypt.
+- Building reusable Express middleware.
+- Handling API errors and validating requests.
+- Testing APIs using Postman.
+- Documenting APIs using Swagger.
+- Deploying backend applications using Render.
+- Connecting applications to MongoDB Atlas.
 
 ## 🔮 Future Enhancements
 
-- Task reminders and notification support.
-- Dashboard analytics and visual reporting.
-- Role-based access control.
-- Automated API testing.
+- Task reminder and notification system.
 - Frontend dashboard integration.
+- Advanced analytics and reporting.
+- Automated API testing.
+- Role-based access control.
 
-## 👩‍💻 Developer
+## 👩‍💻 Author
 
 **K. Reshmitha**
 
-B.Tech – Artificial Intelligence & Data Science
+B.Tech – Artificial Intelligence and Data Science
 
-- GitHub: [@kukatireshmitha986-create](https://github.com/kukatireshmitha986-create)
-- LinkedIn: [Connect with me](https://linkedin.com/in/kukati-reshmitha-724686335)
+- **GitHub:** [kukatireshmitha986-create](https://github.com/kukatireshmitha986-create)
+- **LinkedIn:** [Connect on LinkedIn](https://linkedin.com/in/kukati-reshmitha-724686335)
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Built with ❤️ using Node.js, Express.js & MongoDB\</strong>
-\</p>
+<p align="center">
+  <strong>Built with ❤️ using Node.js, Express.js and MongoDB</strong>
+</p>
