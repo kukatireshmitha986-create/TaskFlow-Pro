@@ -1,4 +1,3 @@
-
 const swaggerJsdoc = require("swagger-jsdoc");
 
 const options = {
@@ -14,12 +13,12 @@ const options = {
 
     servers: [
       {
-        url: "http://localhost:5000",
-        description: "Local Development Server"
-      },
-      {
         url: "https://taskflow-pro-60ta.onrender.com",
         description: "Production Server"
+      },
+      {
+        url: "http://localhost:5000",
+        description: "Local Development Server"
       }
     ],
 
@@ -49,20 +48,9 @@ const options = {
           type: "object",
           required: ["name", "email", "password"],
           properties: {
-            name: {
-              type: "string",
-              example: "Test User"
-            },
-            email: {
-              type: "string",
-              format: "email",
-              example: "user@example.com"
-            },
-            password: {
-              type: "string",
-              minLength: 8,
-              example: "StrongPass@2026"
-            }
+            name: { type: "string", example: "Test User" },
+            email: { type: "string", format: "email", example: "user@example.com" },
+            password: { type: "string", minLength: 8, example: "StrongPass@2026" }
           }
         },
 
@@ -70,75 +58,37 @@ const options = {
           type: "object",
           required: ["email", "password"],
           properties: {
-            email: {
-              type: "string",
-              format: "email",
-              example: "user@example.com"
-            },
-            password: {
-              type: "string",
-              example: "StrongPass@2026"
-            }
+            email: { type: "string", format: "email", example: "user@example.com" },
+            password: { type: "string", example: "StrongPass@2026" }
           }
         },
 
         User: {
           type: "object",
           properties: {
-            id: {
-              type: "string",
-              example: "64f123456789abcdef123456"
-            },
-            name: {
-              type: "string",
-              example: "Test User"
-            },
-            email: {
-              type: "string",
-              example: "user@example.com"
-            }
+            id: { type: "string", example: "64f123456789abcdef123456" },
+            name: { type: "string", example: "Test User" },
+            email: { type: "string", example: "user@example.com" }
           }
         },
 
         AuthResponse: {
           type: "object",
           properties: {
-            success: {
-              type: "boolean",
-              example: true
-            },
-            message: {
-              type: "string",
-              example: "Login successful"
-            },
-            token: {
-              type: "string",
-              description: "JWT authentication token"
-            },
-            user: {
-              $ref: "#/components/schemas/User"
-            }
+            success: { type: "boolean", example: true },
+            message: { type: "string", example: "Login successful" },
+            token: { type: "string", description: "JWT authentication token" },
+            user: { $ref: "#/components/schemas/User" }
           }
         },
 
         Task: {
           type: "object",
           properties: {
-            _id: {
-              type: "string"
-            },
-            user: {
-              type: "string",
-              description: "ID of the task owner"
-            },
-            title: {
-              type: "string",
-              example: "Complete API Documentation"
-            },
-            description: {
-              type: "string",
-              example: "Prepare project documentation"
-            },
+            _id: { type: "string" },
+            user: { type: "string", description: "ID of the task owner" },
+            title: { type: "string", example: "Complete API Documentation" },
+            description: { type: "string", example: "Prepare project documentation" },
             status: {
               type: "string",
               enum: ["Pending", "In Progress", "Completed"],
@@ -154,19 +104,9 @@ const options = {
               enum: ["Personal", "Work", "Study", "Project", "Other"],
               example: "Project"
             },
-            dueDate: {
-              type: "string",
-              format: "date-time",
-              nullable: true
-            },
-            createdAt: {
-              type: "string",
-              format: "date-time"
-            },
-            updatedAt: {
-              type: "string",
-              format: "date-time"
-            }
+            dueDate: { type: "string", format: "date-time", nullable: true },
+            createdAt: { type: "string", format: "date-time" },
+            updatedAt: { type: "string", format: "date-time" }
           }
         },
 
@@ -180,10 +120,7 @@ const options = {
               maxLength: 100,
               example: "Complete API Documentation"
             },
-            description: {
-              type: "string",
-              example: "Prepare project documentation"
-            },
+            description: { type: "string", example: "Prepare project documentation" },
             status: {
               type: "string",
               enum: ["Pending", "In Progress", "Completed"],
@@ -199,25 +136,15 @@ const options = {
               enum: ["Personal", "Work", "Study", "Project", "Other"],
               example: "Project"
             },
-            dueDate: {
-              type: "string",
-              format: "date-time",
-              nullable: true
-            }
+            dueDate: { type: "string", format: "date-time", nullable: true }
           }
         },
 
         Error: {
           type: "object",
           properties: {
-            success: {
-              type: "boolean",
-              example: false
-            },
-            message: {
-              type: "string",
-              example: "Invalid request"
-            }
+            success: { type: "boolean", example: false },
+            message: { type: "string", example: "Invalid request" }
           }
         }
       }
@@ -232,9 +159,7 @@ const options = {
             required: true,
             content: {
               "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/RegisterInput"
-                }
+                schema: { $ref: "#/components/schemas/RegisterInput" }
               }
             }
           },
@@ -243,18 +168,12 @@ const options = {
               description: "User registered successfully",
               content: {
                 "application/json": {
-                  schema: {
-                    $ref: "#/components/schemas/AuthResponse"
-                  }
+                  schema: { $ref: "#/components/schemas/AuthResponse" }
                 }
               }
             },
-            400: {
-              description: "Invalid registration details"
-            },
-            409: {
-              description: "Email already registered"
-            }
+            400: { description: "Invalid registration details" },
+            409: { description: "Email already registered" }
           }
         }
       },
@@ -267,9 +186,7 @@ const options = {
             required: true,
             content: {
               "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/LoginInput"
-                }
+                schema: { $ref: "#/components/schemas/LoginInput" }
               }
             }
           },
@@ -278,18 +195,12 @@ const options = {
               description: "Login successful",
               content: {
                 "application/json": {
-                  schema: {
-                    $ref: "#/components/schemas/AuthResponse"
-                  }
+                  schema: { $ref: "#/components/schemas/AuthResponse" }
                 }
               }
             },
-            400: {
-              description: "Missing or invalid login details"
-            },
-            401: {
-              description: "Invalid email or password"
-            }
+            400: { description: "Missing or invalid login details" },
+            401: { description: "Invalid email or password" }
           }
         }
       },
@@ -303,67 +214,30 @@ const options = {
             {
               name: "status",
               in: "query",
-              schema: {
-                type: "string",
-                enum: ["Pending", "In Progress", "Completed"]
-              }
+              schema: { type: "string", enum: ["Pending", "In Progress", "Completed"] }
             },
             {
               name: "priority",
               in: "query",
-              schema: {
-                type: "string",
-                enum: ["Low", "Medium", "High"]
-              }
+              schema: { type: "string", enum: ["Low", "Medium", "High"] }
             },
             {
               name: "category",
               in: "query",
-              schema: {
-                type: "string",
-                enum: ["Personal", "Work", "Study", "Project", "Other"]
-              }
+              schema: { type: "string", enum: ["Personal", "Work", "Study", "Project", "Other"] }
             },
-            {
-              name: "search",
-              in: "query",
-              schema: {
-                type: "string"
-              }
-            },
+            { name: "search", in: "query", schema: { type: "string" } },
             {
               name: "sort",
               in: "query",
-              schema: {
-                type: "string",
-                enum: ["latest", "oldest", "dueDate", "latestDueDate"]
-              }
+              schema: { type: "string", enum: ["latest", "oldest", "dueDate", "latestDueDate"] }
             },
-            {
-              name: "page",
-              in: "query",
-              schema: {
-                type: "integer",
-                minimum: 1
-              }
-            },
-            {
-              name: "limit",
-              in: "query",
-              schema: {
-                type: "integer",
-                minimum: 1,
-                maximum: 100
-              }
-            }
+            { name: "page", in: "query", schema: { type: "integer", minimum: 1 } },
+            { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100 } }
           ],
           responses: {
-            200: {
-              description: "Tasks retrieved successfully"
-            },
-            401: {
-              description: "Authentication required"
-            }
+            200: { description: "Tasks retrieved successfully" },
+            401: { description: "Authentication required" }
           }
         },
 
@@ -375,22 +249,14 @@ const options = {
             required: true,
             content: {
               "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/TaskInput"
-                }
+                schema: { $ref: "#/components/schemas/TaskInput" }
               }
             }
           },
           responses: {
-            201: {
-              description: "Task created successfully"
-            },
-            400: {
-              description: "Invalid task data"
-            },
-            401: {
-              description: "Authentication required"
-            }
+            201: { description: "Task created successfully" },
+            400: { description: "Invalid task data" },
+            401: { description: "Authentication required" }
           }
         }
       },
@@ -401,12 +267,8 @@ const options = {
           summary: "Get task statistics for the logged-in user",
           security: [{ bearerAuth: [] }],
           responses: {
-            200: {
-              description: "Task statistics retrieved"
-            },
-            401: {
-              description: "Authentication required"
-            }
+            200: { description: "Task statistics retrieved" },
+            401: { description: "Authentication required" }
           }
         }
       },
@@ -417,12 +279,8 @@ const options = {
           summary: "Get overdue tasks for the logged-in user",
           security: [{ bearerAuth: [] }],
           responses: {
-            200: {
-              description: "Overdue tasks retrieved"
-            },
-            401: {
-              description: "Authentication required"
-            }
+            200: { description: "Overdue tasks retrieved" },
+            401: { description: "Authentication required" }
           }
         }
       },
@@ -437,21 +295,13 @@ const options = {
               name: "id",
               in: "path",
               required: true,
-              schema: {
-                type: "string"
-              }
+              schema: { type: "string" }
             }
           ],
           responses: {
-            200: {
-              description: "Task retrieved successfully"
-            },
-            401: {
-              description: "Authentication required"
-            },
-            404: {
-              description: "Task not found"
-            }
+            200: { description: "Task retrieved successfully" },
+            401: { description: "Authentication required" },
+            404: { description: "Task not found" }
           }
         },
 
@@ -464,31 +314,21 @@ const options = {
               name: "id",
               in: "path",
               required: true,
-              schema: {
-                type: "string"
-              }
+              schema: { type: "string" }
             }
           ],
           requestBody: {
             required: true,
             content: {
               "application/json": {
-                schema: {
-                  $ref: "#/components/schemas/TaskInput"
-                }
+                schema: { $ref: "#/components/schemas/TaskInput" }
               }
             }
           },
           responses: {
-            200: {
-              description: "Task updated successfully"
-            },
-            401: {
-              description: "Authentication required"
-            },
-            404: {
-              description: "Task not found"
-            }
+            200: { description: "Task updated successfully" },
+            401: { description: "Authentication required" },
+            404: { description: "Task not found" }
           }
         },
 
@@ -501,21 +341,13 @@ const options = {
               name: "id",
               in: "path",
               required: true,
-              schema: {
-                type: "string"
-              }
+              schema: { type: "string" }
             }
           ],
           responses: {
-            200: {
-              description: "Task deleted successfully"
-            },
-            401: {
-              description: "Authentication required"
-            },
-            404: {
-              description: "Task not found"
-            }
+            200: { description: "Task deleted successfully" },
+            401: { description: "Authentication required" },
+            404: { description: "Task not found" }
           }
         }
       }
