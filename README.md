@@ -457,3 +457,9 @@ Interested in backend development, data analytics and building practical technol
 <p align="center">
   ⭐ If you find this project interesting, consider giving it a star!
 </p>
+
+## 🤖 AI Usage Disclosure
+
+AI tools, including ChatGPT, were used during the development of this project for coding guidance, debugging assistance, understanding backend concepts, improving error handling, and preparing project documentation.
+
+All implementation decisions were reviewed, and the application and API endpoints were tested by the developer using Postman. The developer is responsible for understanding and explaining the submitted code.
